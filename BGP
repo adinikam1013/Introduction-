@@ -1,0 +1,225 @@
+1. What is BGP?
+
+Answer: BGP (Border Gateway Protocol) is an Exterior Gateway Protocol used to exchange routing information between different Autonomous Systems (AS). It is the routing protocol of the Internet and helps routers select the best path based on BGP attributes rather than only shortest path. In enterprise networks, BGP is commonly used for ISP connectivity, SD-WAN underlay, and data center interconnections.
+
+2. What is an Autonomous System (AS)?
+
+Answer: An Autonomous System is a group of networks managed under a single administrative domain with a unique AS number. BGP identifies networks using AS numbers and exchanges routes between them. For example, one ISP may use AS 100 while another uses AS 200.
+
+3. Difference between eBGP and iBGP?
+
+Answer:
+
+eBGP	iBGP
+Between different ASes	Within same AS
+TTL usually 1	TTL usually 255
+Adds AS number to AS Path	Doesn't add local AS
+Used for ISP peering	Used for internal route distribution
+
+Example: A company connecting to Airtel ISP uses eBGP, while routers inside the company's AS use iBGP.
+
+4. What are the BGP neighbor states?
+
+Answer: BGP forms adjacency through six states:
+
+Idle
+Connect
+Active
+OpenSent
+OpenConfirm
+Established
+
+Only the Established state means routes are being exchanged. If stuck in Active state, it usually indicates reachability or TCP port 179 issues.
+
+5. Which protocol does BGP use?
+
+Answer: BGP uses TCP port 179 for reliable communication between neighbors. Unlike OSPF or EIGRP, BGP relies on TCP for packet delivery and session maintenance.
+
+6. What is the BGP Best Path Selection Process?
+
+Answer: When multiple routes exist, BGP selects the best path using attributes in the following order:
+
+Highest Weight
+Highest Local Preference
+Locally originated route
+Shortest AS Path
+Lowest Origin Type
+Lowest MED
+eBGP over iBGP
+Lowest IGP metric
+Oldest route
+
+This process determines which route is installed in the routing table.
+
+7. What is AS Path?
+
+Answer: AS Path is a sequence of autonomous systems a route has traversed. BGP prefers routes with the shortest AS Path. It also helps prevent routing loops because routers reject routes containing their own AS number.
+
+Example:
+
+AS 100 → AS 200 → AS 300
+
+
+AS Path length = 3.
+
+8. What is Local Preference?
+
+Answer: Local Preference is used within an AS to decide which exit point should be preferred for outbound traffic. A higher Local Preference is preferred.
+
+Default: 100
+
+Example:
+
+ISP-A Local Preference = 200
+ISP-B Local Preference = 100
+
+Traffic exits through ISP-A.
+
+9. What is Weight in BGP?
+
+Answer: Weight is a Cisco proprietary BGP attribute and is local to the router. It is not advertised to neighbors. The route with the highest weight is preferred.
+
+Default Values:
+
+Locally originated route = 32768
+Learned route = 0
+10. What is MED?
+
+Answer: MED (Multi-Exit Discriminator) tells external neighbors which entry path is preferred into an AS. Lower MED is preferred.
+
+For example, if a company has two links to an ISP, MED can be used to tell the ISP which link should be used as the primary entry point.
+
+11. What is Route Reflector?
+
+Answer: A Route Reflector solves the iBGP full-mesh requirement. Instead of every router peering with every other router, clients peer only with the Route Reflector, reducing configuration complexity in large networks.
+
+12. Why is full mesh required in iBGP?
+
+Answer: By default, iBGP-learned routes are not advertised to another iBGP peer. Therefore, all routers need direct peering with each other. Route Reflectors are used to overcome this limitation.
+
+13. What is Next-Hop Self?
+
+Answer: When routes are passed from one iBGP router to another, the next-hop remains unchanged by default. The next-hop-self command changes the next-hop address to the advertising router, ensuring reachability.
+
+14. What is BGP Peering?
+
+Answer: BGP peering is the process of establishing a neighbor relationship between two BGP routers to exchange routing information. Peering requires:
+
+IP reachability
+Correct AS number
+TCP port 179 access
+Matching configuration
+15. How do you verify BGP neighbors?
+
+Answer:
+
+Shell
+show ip bgp summary
+
+This command displays:
+
+Neighbor IP
+AS number
+State
+Received prefixes
+Uptime
+
+If state shows "Established," the adjacency is working correctly.
+
+16. How do you verify routes learned through BGP?
+
+Answer:
+
+Shell
+show ip bgp
+ 
+
+or
+
+Shell
+show bgp ipv4 unicast
+
+These commands display learned routes, path attributes, next-hop information, and the selected best path.
+
+17. Common reasons for BGP Neighbor Down?
+
+Answer: Common causes include:
+
+Incorrect AS number
+Network reachability issue
+TCP port 179 blocked
+Authentication mismatch
+Interface down
+ACL/firewall blocking traffic
+MTU issues
+
+The first troubleshooting step is checking show ip bgp summary.
+
+18. What is BGP Authentication?
+
+Answer: BGP neighbors can be secured using an MD5 password. Both routers must use the same authentication password; otherwise, the session will not come up.
+
+Shell
+neighbor 10.1.1.1 password Cisco123
+19. What is Route Aggregation?
+
+Answer: Route aggregation combines multiple routes into a single summarized route, reducing routing table size and improving scalability.
+
+Example:
+
+192.168.1.0/24
+192.168.2.0/24
+192.168.3.0/24
+
+
+Can be summarized as:
+
+192.168.0.0/22
+
+20. How do you troubleshoot BGP issues?
+
+Answer: My typical troubleshooting approach is:
+
+Check interface status
+Verify IP reachability with ping
+Check neighbor state
+Shell
+show ip bgp summary
+Verify learned routes
+Shell
+show ip bgp
+Verify next-hop reachability
+Check route advertisements
+Shell
+show ip bgp neighbors
+Review logs
+
+This helps identify whether the issue is adjacency, route exchange, or route installation.
+
+21. What is BGP in Cisco SD-WAN?
+
+Answer: In Cisco SD-WAN, BGP is often used on the service side or transport side to exchange routes with LAN routers, firewalls, ISPs, or data center devices. While OMP is used within the SD-WAN overlay, BGP remains essential for communicating with external networks.
+
+22. Real-Time L2 Scenario
+
+Answer: A branch loses connectivity to applications. I would check:
+
+Shell
+show ip bgp summary
+
+and find the BGP neighbor in Active state. A ping to the peer IP fails, indicating an underlay connectivity issue. After restoring the WAN circuit, the BGP session reaches Established state, routes are learned again, and application connectivity is restored.
+
+This is the type of practical troubleshooting example interviewers like to hear.
+
+Must-Know BGP Commands for L2 Interviews
+Shell
+show ip bgp summary
+show ip bgp
+show ip route bgp
+show ip bgp neighbors
+show ip bgp neighbors advertised-routes
+show ip bgp neighbors received-routes
+show run | section bgp
+debug ip bgp
+
+These are the most frequently asked Cisco Routing + SD-WAN L2 interview topics, especially if you're interviewing for Network Operations Engineer / NOC L2 / SD-WAN Support Engineer roles.
