@@ -1,0 +1,110 @@
+Cisco SD-WAN is an overlay-based WAN solution that simplifies branch connectivity using centralized management and policy control. It separates the control plane from the data plane, allowing enterprises to use MPLS, broadband internet, LTE, or 5G links simultaneously while automatically selecting the best path based on application requirements and network performance.
+
+Cisco SD-WAN consists of four major components: vManage, vSmart, vBond, and WAN Edge routers. vManage provides centralized management, vSmart handles the control plane and policy distribution, vBond performs device orchestration and authentication, and WAN Edge routers forward actual traffic through secure IPsec tunnels.
+
+vBond acts as the orchestrator and is the first controller contacted by a WAN Edge device. It authenticates devices using certificates, helps with NAT traversal, and introduces WAN Edge devices to vManage and vSmart controllers so secure control connections can be established.
+
+vSmart is the brain of the SD-WAN fabric. It maintains OMP sessions with WAN Edge routers, distributes routing information, TLOCs, and centralized policies. It decides how routes are learned and advertised across the SD-WAN network.
+
+OMP (Overlay Management Protocol) is the control-plane protocol of Cisco SD-WAN. It exchanges routes, TLOC information, and service routes between WAN Edge devices through vSmart. Unlike BGP or OSPF in traditional WANs, OMP simplifies route distribution across large SD-WAN deployments.
+
+TLOC stands for Transport Locator and represents a transport connection of a WAN Edge router. A TLOC is identified by three values: System IP, Color, and Encapsulation type. It tells other devices how traffic can reach a particular WAN Edge across the overlay network.
+
+Transport Color identifies the type of WAN transport. Examples include MPLS, biz-internet, public-internet, and LTE. Colors allow policies to differentiate traffic and select the preferred transport path depending on application requirements and SLAs.
+
+System IP is a unique identifier assigned to every SD-WAN device. It functions similarly to a router ID in traditional routing protocols and is used for controller communication, OMP route advertisements, and fabric identification.
+
+ZTP is an automated deployment process for SD-WAN routers. After connecting a new router to the internet, it contacts Cisco's ZTP server, gets authenticated, downloads its configuration from vManage, and joins the SD-WAN fabric without manual configuration at the branch.
+
+Application-Aware Routing monitors real-time metrics such as latency, jitter, and packet loss using BFD. If the active path violates SLA thresholds, traffic is automatically moved to a healthier transport without impacting application performance.
+
+Bidirectional Forwarding Detection (BFD) continuously monitors tunnel health between WAN Edge devices. It measures latency, jitter, packet loss, and detects link failures quickly. SD-WAN uses these metrics for path selection and SLA-based routing decisions.
+
+Control policies affect route advertisements and OMP information exchanged through vSmart. Data policies affect actual packet forwarding and traffic steering. Control policy influences route learning, while data policy influences how packets travel through the network.
+
+Centralized policies are configured in vManage and enforced by vSmart across the entire SD-WAN fabric. They provide centralized control for traffic engineering, application routing, route filtering, and transport path selection.
+
+DIA allows branch offices to access cloud and internet applications directly through local internet breakout instead of routing traffic through the data center. This reduces latency, improves application performance, and saves WAN bandwidth.
+
+vEdge routers run the original Viptela operating system, while cEdge routers run Cisco IOS-XE SD-WAN software. cEdge routers support traditional Cisco features, stronger integration with Cisco security, and are the preferred platform in modern deployments.
+
+After authentication through vBond, WAN Edge devices learn peer TLOC information from vSmart and establish secure IPsec tunnels over available transports. These tunnels create the overlay network used for data forwarding.
+
+The primary command is:Shell show control connections
+This command verifies whether the device has active DTLS/TLS connections with vBond, vManage, and vSmart. Any missing connection indicates controller reachability, certificate, or firewall issues.
+
+18. How do you verify OMP neighbors?
+
+Answer:
+
+Shell
+show omp peers
+
+This command displays OMP peer status, peer uptime, state, and routes exchanged. If OMP peers are down, check controller connections, certificates, and routing reachability.
+
+19. What are common reasons for OMP down?
+
+Answer:
+ Common causes include:
+
+vSmart unreachable
+Control connections down
+Certificate expiry
+Incorrect system IP
+Firewall blocking DTLS/TLS ports
+Clock synchronization issues
+
+The first step is checking show control connections.
+
+20. What happens if MPLS fails?
+
+Answer:
+ If MPLS fails, BFD immediately detects the problem. SD-WAN automatically reroutes traffic through available transports such as broadband internet or LTE based on SLA and application policies without manual intervention.
+
+21. How do you troubleshoot a site that is unreachable?
+
+Answer:
+ First check:
+
+Control connections
+OMP peers
+Tunnel status
+Routing table
+BFD sessions
+
+Useful commands include: show control connections show omp peers show bfd sessions show ip route
+
+This systematic approach identifies whether the problem is control plane, data plane, or routing related.
+
+22. What certificates are used in SD-WAN?
+
+Answer:
+ Cisco SD-WAN uses PKI-based certificates for device authentication. Devices can use Cisco root CA certificates or enterprise root CAs. Certificate validation ensures that only trusted devices join the SD-WAN fabric.
+
+23. What is NAT Traversal?
+
+Answer:
+ Many branch routers sit behind NAT devices. vBond assists in NAT traversal by helping WAN Edge devices discover public addresses and establish secure tunnels even when private IP addressing is used.
+
+24. Explain SD-WAN packet flow.
+
+Answer:
+ When a packet enters a WAN Edge router, the application is identified, policies are checked, and the best path is selected based on SLA metrics. The packet is encrypted using IPsec, sent through the selected transport, decrypted on the destination WAN Edge, and forwarded to the destination LAN.
+
+25. Tell me a real-time SD-WAN troubleshooting scenario.
+
+Answer:
+ In one common scenario, users report slowness in Office 365. Checking show bfd sessions reveals high latency and packet loss on MPLS. Application-Aware Routing policy shifts Office 365 traffic to broadband internet automatically. Users experience better performance without manual route changes. This demonstrates the advantage of SLA-based path selection in SD-WAN.
+
+Important L2 Troubleshooting Commands (Must Remember)
+Shell
+show control connections
+show omp peers
+show omp routes
+show bfd sessions
+show sdwan app-route stats
+show sdwan tunnel statistics
+show ip route
+show interface
+show control local-properties
+show sdwan policy from-vsmart
